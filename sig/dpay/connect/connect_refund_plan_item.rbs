@@ -1,0 +1,16 @@
+module DPay
+  class ConnectRefundPlanItem
+    attr_reader item_ref: String
+    attr_reader amount_minor: Integer
+    attr_reader fee_refund_gross_minor: Integer
+    attr_reader fee_refund_vat_minor: Integer
+    attr_reader fee_refund_net_minor: Integer
+    attr_reader cumulative_refunded_minor: Integer
+    attr_reader cumulative_fee_refunded_minor: Integer
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectRefundPlanItem
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

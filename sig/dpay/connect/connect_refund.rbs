@@ -1,0 +1,23 @@
+module DPay
+  class ConnectRefund
+    STATUS_SUCCEEDED: String
+    STATUS_FAILED: String
+    STATUS_PENDING_FUNDING: String
+    STATUS_SUBMITTED: String
+    STATUS_PENDING_RECONCILIATION: String
+    STATUS_RESERVED: String
+
+    attr_reader id: String
+    attr_reader status: String
+    attr_reader missing: ConnectRefundMissing?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectRefund
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def succeeded?: () -> bool
+    def failed?: () -> bool
+    def final?: () -> bool
+    def pending?: () -> bool
+  end
+end

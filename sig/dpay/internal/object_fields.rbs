@@ -6,6 +6,13 @@ module DPay
       def self?.hash_or_nil: (Hash[String, untyped] data, String key) -> Hash[String, untyped]?
       def self?.currency: (Hash[String, untyped] data, ?String key) -> String
       def self?.money: (Hash[String, untyped] data, String key, String currency) -> Money
+      def self?.boolean: (Hash[String, untyped] data, String key) -> bool
+      def self?.boolean_or_nil: (Hash[String, untyped] data, String key) -> bool?
+      def self?.strings: (Hash[String, untyped] data, String key) -> Array[String]
+      def self?.models: [T] (Hash[String, untyped] data, String key, CursorPage::_Model[T] model) -> Array[T]
+      def self?.model_or_nil: [T] (Hash[String, untyped] data, String key, CursorPage::_Model[T] model) -> T?
+      def self?.decimal: (Hash[String, untyped] data, String key) -> Money
+      def self?.decimal_string: (Hash[String, untyped] data, String key) -> String
     end
   end
 end

@@ -1,0 +1,13 @@
+module DPay
+  class OnboardingFinalization < Onboarding
+    @complete: bool
+
+    attr_reader next_action: NextAction?
+    attr_reader missing: Array[String]
+
+    def self.from_api: (Hash[String, untyped] data) -> OnboardingFinalization
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def complete?: () -> bool
+  end
+end

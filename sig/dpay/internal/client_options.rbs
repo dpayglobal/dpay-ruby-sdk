@@ -1,0 +1,10 @@
+module DPay
+  module Internal
+    module ClientOptions
+      DEFAULT_TIMEOUT: Integer
+
+      def self?.timeout: (untyped value) -> Integer
+      def self?.http_client: (untyped value) -> untyped
+    end
+  end
+end

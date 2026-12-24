@@ -19,6 +19,9 @@ module DPay
     ALIAS_IPN_URL_MAX = 500
     EFAKTURA_CONFLICTS = %w[blik_code blik_alias register_blik_alias recurring_registration recurring_alias
                             register_card_recurring card_recurring_alias].freeze
+    # Fields dpay Connect does not support (ConnectClient).
+    CONNECT_UNSUPPORTED = %w[payout authorize_only recurring_registration recurring_alias register_card_recurring
+                             card_recurring_alias card_recurring_operation].freeze
 
     attr_reader :amount
 
@@ -34,6 +37,7 @@ module DPay
       @urls = urls
       @optional = {}
       @recurring_registration = nil
+      @connect_fee = nil
     end
 
     def with_description(description)
@@ -260,14 +264,42 @@ module DPay
       invoice.nil? ? self : set("invoice", invoice.to_h)
     end
 
+    # Partner fee of this payment (DPay::ConnectFee). Only for payments registered with DPay::ConnectClient -
+    # DPay::Client rejects a request that carries it.
+    def with_connect_fee(fee)
+      @connect_fee = fee
+      self
+    end
+
+    # Body of a merchant registration (DPay::Client), without the checksum.
     def to_body(service)
+      raise InvalidArgumentError, "A Connect fee can be used only with DPay::ConnectClient" unless @connect_fee.nil?
+
+      { "service" => service }.merge(body_fields)
+    end
+
+    # Body of an on-behalf registration (DPay::ConnectClient): no service and no checksum. Rejects what dpay Connect
+    # does not support; the choice of payment methods is checked by the API.
+    def to_connect_body
+      assert_connect_scope
+      body = body_fields
+      return body if @connect_fee.nil?
+
+      fee = @connect_fee.to_h
+      raise InvalidArgumentError, "Connect fee needs an amount or an allocation" if fee.empty?
+
+      body.merge("connect" => fee)
+    end
+
+    private
+
+    def body_fields
       assert_recurring_combination
       assert_direct_channel
       assert_efaktura_combination
 
       # @type var body: Hash[String, untyped]
       body = {
-        "service" => service,
         "value" => @amount.to_decimal,
         "transactionType" => @transaction_type,
         "url_success" => @urls.success,
@@ -294,8 +326,6 @@ module DPay
       body
     end
 
-    private
-
     def set(key, value)
       @optional[key] = value
       self
@@ -318,6 +348,18 @@ module DPay
         flag = instance_variable_defined?(variable) ? instance_variable_get(variable) : nil
         body[key] = flag ? 1 : 0 unless flag.nil?
       end
+    end
+
+    def assert_connect_scope
+      Internal::ConnectInput.pln(@amount, "Payment amount")
+      unless @transaction_type == TransactionType::TRANSFERS
+        raise InvalidArgumentError, %(dpay Connect supports only transactionType "transfers")
+      end
+
+      field = CONNECT_UNSUPPORTED.find do |key|
+        key == "recurring_registration" ? !@recurring_registration.nil? : @optional[key]
+      end
+      raise InvalidArgumentError, "#{field} is not supported by dpay Connect" unless field.nil?
     end
 
     def assert_amount_currency(currency_code)

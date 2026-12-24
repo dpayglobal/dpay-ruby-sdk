@@ -10,13 +10,15 @@ module DPay
     attr_reader raw: Hash[String, untyped]
 
     @currency: String
+    @idempotent_replay: bool
 
-    def self.from_api: (Hash[String, untyped] data, ?String currency) -> RegisteredPayment
+    def self.from_api: (Hash[String, untyped] data, ?String currency, ?bool idempotent_replay) -> RegisteredPayment
 
-    def initialize: (Hash[String, untyped] data, ?String currency) -> void
+    def initialize: (Hash[String, untyped] data, ?String currency, ?bool idempotent_replay) -> void
     def redirect_url: () -> String?
     def paid?: () -> bool
     def internal_processing?: () -> bool
+    def idempotent_replay?: () -> bool
     def card_recurring_alias: () -> String?
     def recurring_alias: () -> String?
     def recurring_methods: () -> Array[String]

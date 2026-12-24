@@ -34,6 +34,14 @@ RSpec.describe DPay::Internal::ErrorMapper do
     expect(map(403, '{"errorcode":"err01","message":"Access denied"}').error_code).to eq("err01")
   end
 
+  it "reads the code and the message of a nested error object" do
+    error = map(409, '{"error":{"code":"idempotency_conflict","message":"Key used with other data"}}')
+
+    expect(error).to be_an_instance_of(DPay::ApiError)
+    expect(error.message).to eq("Key used with other data")
+    expect(error.error_code).to eq("idempotency_conflict")
+  end
+
   it "maps 429 with rate limit headers" do
     error = map(429, '{"message":"Too Many Attempts."}',
                 { "Retry-After" => "30", "X-RateLimit-Limit" => "120", "X-RateLimit-Remaining" => "0" })

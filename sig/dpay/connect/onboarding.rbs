@@ -1,0 +1,13 @@
+module DPay
+  class Onboarding
+    attr_reader id: Integer
+    attr_reader ref: String
+    attr_reader channel: String
+    attr_reader status: String
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> Onboarding
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

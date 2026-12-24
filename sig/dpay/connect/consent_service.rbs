@@ -1,0 +1,8 @@
+module DPay
+  class ConsentService
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def list: (?channel: String?) -> ConsentList
+  end
+end

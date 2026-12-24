@@ -1,0 +1,19 @@
+module DPay
+  class ConnectBalanceAmounts
+    @simulated: bool
+
+    attr_reader currency: String
+    attr_reader pending_minor: Integer
+    attr_reader available_minor: Integer
+    attr_reader delayed_minor: Integer
+    attr_reader reserved_minor: Integer
+    attr_reader refund_reserved_minor: Integer
+    attr_reader payout_reserved_minor: Integer
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectBalanceAmounts
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def simulated?: () -> bool
+  end
+end

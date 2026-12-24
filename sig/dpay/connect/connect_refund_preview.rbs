@@ -1,0 +1,18 @@
+module DPay
+  class ConnectRefundPreview
+    @can_request: bool
+
+    attr_reader reason: String?
+    attr_reader funding_status: String?
+    attr_reader missing: ConnectRefundMissing?
+    attr_reader plan: ConnectRefundPlan?
+    attr_reader refund_id: String?
+    attr_reader refund_status: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectRefundPreview
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def can_request?: () -> bool
+  end
+end

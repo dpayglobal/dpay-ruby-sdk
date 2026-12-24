@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
 
   spec.summary = "Official dpay.pl Ruby SDK"
   spec.description = "Ruby client for the dpay.pl payments API: payments, recurring payments, refunds, banks, BLIK, " \
-                     "cards, payouts and webhooks."
+                     "cards, payouts, webhooks and dpay Connect."
   spec.homepage = "https://dpay.pl"
   spec.license = "Apache-2.0"
   spec.required_ruby_version = ">= 3.1"

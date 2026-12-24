@@ -1,0 +1,20 @@
+module DPay
+  class NextAction
+    TYPE_CONTINUE_ONBOARDING: String
+    TYPE_SIGN_CONNECT_SELLER_AGREEMENT: String
+    TYPE_AWAIT_CONNECT_ACTIVATION: String
+
+    @embeddable: bool
+
+    attr_reader type: String
+    attr_reader status: String
+    attr_reader url: String?
+    attr_reader expires_at: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> NextAction
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def embeddable?: () -> bool
+  end
+end

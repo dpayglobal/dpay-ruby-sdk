@@ -1,0 +1,20 @@
+module DPay
+  class ConnectPayoutResult
+    @simulated: bool
+
+    attr_reader status: String
+    attr_reader payout: ConnectPayout?
+    attr_reader available: MerchantBalance?
+    attr_reader message: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectPayoutResult
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def simulated?: () -> bool
+    def succeeded?: () -> bool
+    def failed?: () -> bool
+    def final?: () -> bool
+    def pending?: () -> bool
+  end
+end

@@ -8,17 +8,19 @@ module DPay
 
     attr_reader :transaction_id, :message, :ipksef, :raw
 
-    # currency: currency of the registered amount (for #paid_transaction).
-    def self.from_api(data, currency = Currency::PLN)
-      new(data, currency)
+    # currency: currency of the registered amount (for #paid_transaction). idempotent_replay: the API repeated the
+    # answer of an earlier request with the same idempotency key.
+    def self.from_api(data, currency = Currency::PLN, idempotent_replay = false) # rubocop:disable Style/OptionalBooleanParameter
+      new(data, currency, idempotent_replay)
     end
 
-    def initialize(data, currency = Currency::PLN)
+    def initialize(data, currency = Currency::PLN, idempotent_replay = false) # rubocop:disable Style/OptionalBooleanParameter
       @raw = data
       @currency = Currency.valid?(currency) ? currency : Currency::PLN
       @transaction_id = Internal::Coerce.string(data["transactionId"]) || ""
       @message = Internal::Coerce.string(data["msg"]) || ""
       @ipksef = data["ipksef"].is_a?(String) ? data["ipksef"] : nil
+      @idempotent_replay = idempotent_replay
       freeze
     end
 
@@ -32,6 +34,12 @@ module DPay
 
     def internal_processing?
       @message == INTERNAL_PROCESSING
+    end
+
+    # True when no new payment was registered: the API repeated its answer to an earlier request with the same
+    # idempotency key (DPay::ConnectClient only).
+    def idempotent_replay?
+      @idempotent_replay
     end
 
     def card_recurring_alias

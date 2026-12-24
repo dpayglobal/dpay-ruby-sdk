@@ -1,0 +1,15 @@
+module DPay
+  class ConnectConfig
+    attr_reader api_key: Internal::ApiKey
+    attr_reader timeout: Integer
+    attr_reader http_client: untyped
+    attr_reader base_urls: Internal::BaseUrls
+
+    def initialize: (
+      api_key: String,
+      ?timeout: Integer,
+      ?http_client: untyped?,
+      ?base_urls: Hash[untyped, String]?
+    ) -> void
+  end
+end

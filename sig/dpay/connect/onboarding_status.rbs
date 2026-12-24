@@ -1,0 +1,15 @@
+module DPay
+  module OnboardingStatus
+    STARTED: String
+    IN_PROGRESS: String
+    AWAITING_SIGNATURE: String
+    PARTIALLY_SIGNED: String
+    AGREEMENT_SIGNED: String
+    PENDING_TRANSFER: String
+    COMPLETED: String
+    UNDER_REVIEW: String
+    BLOCKED: String
+
+    ALL: Array[String]
+  end
+end

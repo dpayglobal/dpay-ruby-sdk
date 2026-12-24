@@ -1,0 +1,18 @@
+module DPay
+  class PartnerPayoutObject
+    STATUS_PENDING: String
+    STATUS_PAID: String
+    STATUS_DECLINED: String
+
+    attr_reader id: String
+    attr_reader status: String?
+    attr_reader currency: String
+    attr_reader amount: Money
+    attr_reader paid_at: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> PartnerPayoutObject
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

@@ -1,0 +1,12 @@
+module DPay
+  class OnboardingRepresentation < Onboarding
+    @requires_invitation_or_poa: bool
+
+    attr_reader representation_mode: String
+
+    def self.from_api: (Hash[String, untyped] data) -> OnboardingRepresentation
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def requires_invitation_or_poa?: () -> bool
+  end
+end

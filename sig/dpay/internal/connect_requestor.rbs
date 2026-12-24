@@ -1,0 +1,23 @@
+module DPay
+  module Internal
+    class ConnectRequestor
+      PARTNER_API: String
+
+      @transport: HttpTransport
+
+      def initialize: (HttpTransport transport) -> void
+      def get: (String path, ?Hash[String, untyped] query) -> Hash[String, untyped]
+      def post: (String path, ?Hash[String, untyped] body) -> Hash[String, untyped]
+      def patch: (String path, Hash[String, untyped] body) -> Hash[String, untyped]
+      def delete: (String path) -> Hash[String, untyped]
+      def partner_raw: (String method, String path, Hash[String, untyped]? body, ?Hash[String, String] headers) -> HTTP::Response
+      def send_raw: (String method, Symbol host, String path, Hash[String, untyped]? body, ?Hash[String, String] headers) -> HTTP::Response
+      def map_error: (HTTP::Response response) -> ApiError
+      def decode_object: (HTTP::Response response) -> Hash[String, untyped]
+
+      private
+
+      def partner: (String method, String path, Hash[String, untyped]? body) -> Hash[String, untyped]
+    end
+  end
+end

@@ -32,12 +32,19 @@ module DPay
         transaction_id.is_a?(String) && !transaction_id.empty? ? transaction_id : nil
       end
 
-      # "code" (Cards API, webhooks, Connect: CHECKSUM_REQUIRED, WEBHOOK_URL_INVALID, ...), then legacy "errorcode".
+      # "code" (Cards API, webhooks, Connect: CHECKSUM_REQUIRED, WEBHOOK_URL_INVALID, ...), then legacy "errorcode",
+      # then the nested {"error": {"code", "message"}}.
       def extract_code(data)
         return data["code"] if data["code"].is_a?(String)
         return data["errorcode"] if data["errorcode"].is_a?(String)
 
-        nil
+        nested_error(data, "code")
+      end
+
+      # One API error family nests the code and the message: {"error": {"code", "message"}}.
+      def nested_error(data, key)
+        error = data["error"]
+        error.is_a?(Hash) && error[key].is_a?(String) ? error[key] : nil
       end
 
       def error_class(status)
@@ -54,7 +61,7 @@ module DPay
         return data["message"] if data["message"].is_a?(String)
         return data["msg"] if data["msg"].is_a?(String)
 
-        DEFAULT_MESSAGE
+        nested_error(data, "message") || DEFAULT_MESSAGE
       end
 
       def rate_limit(response, message)

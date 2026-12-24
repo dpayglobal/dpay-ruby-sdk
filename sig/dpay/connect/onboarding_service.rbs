@@ -1,0 +1,83 @@
+module DPay
+  class OnboardingService
+    PATH: String
+
+    type data_hash = Hash[String, untyped] | Hash[Symbol, untyped]
+
+    # Fields of the API; the keys may be Strings too. partner_external_ref is the only field checked by the SDK.
+    type new_onboarding_data = {
+      partner_external_ref: String, ?first_name: String, ?last_name: String, ?email: String, ?phone: String,
+      ?channel: String?, ?consents: Array[Integer]
+    }
+
+    type company_data = {
+      ?has_nip: bool, ?nip: String, ?company_name: String, ?registration_type: Integer,
+      ?street: String, ?street_number: String, ?apartment_number: String?, ?postal_code: String, ?city: String,
+      ?voivodeship: String?, ?country_code: String,
+      ?company_has_other_correspondence_address: bool?, ?company_correspondence_street: String,
+      ?company_correspondence_street_number: String, ?company_correspondence_apartment_number: String?,
+      ?company_correspondence_postal_code: String, ?company_correspondence_city: String,
+      ?company_correspondence_voivodeship: String?, ?company_correspondence_country_code: String
+    }
+
+    type bank_account_data = {
+      ?account_number: String, ?no_website: bool?, ?url_address: String?, ?turnover: Integer,
+      ?avg_transaction_value: Integer, ?monthly_transactions: Integer, ?relationship_purpose: bool,
+      ?shop_industry_id: Integer, ?shop_industry_description: String?, ?no_activity_code: bool?, ?main_activity_code: String?,
+      ?main_activity_description: String?
+    }
+
+    type identity_data = {
+      ?pesel: String, ?document_type: Integer, ?document_issuing_country: String, ?document_serial: String,
+      ?document_issuer: String, ?document_expiration_date: String,
+      ?street: String, ?street_number: String, ?apartment_number: String?, ?postal_code: String, ?city: String,
+      ?voivodeship: String?, ?country_code: String,
+      ?country_of_birth: String, ?citizenships: Array[String],
+      ?has_other_registered_address: bool, ?registered_street: String, ?registered_street_number: String,
+      ?registered_apartment_number: String?, ?registered_postal_code: String, ?registered_city: String,
+      ?registered_voivodeship: String?, ?registered_country_code: String,
+      ?has_other_correspondence_address: bool, ?correspondence_street: String, ?correspondence_street_number: String,
+      ?correspondence_apartment_number: String?, ?correspondence_postal_code: String, ?correspondence_city: String,
+      ?correspondence_voivodeship: String?, ?correspondence_country_code: String
+    }
+
+    type beneficiary_data = {
+      ?first_name: String, ?last_name: String, ?pep: bool, ?pesel: String, ?document_type: Integer,
+      ?document_issuing_country: String, ?document_serial: String, ?document_expiration: String,
+      ?street: String, ?street_number: String, ?apartment_number: String?, ?postal_code: String, ?city: String,
+      ?voivodeship: String?, ?country_code: String,
+      ?country_of_birth: String, ?citizenships: Array[String],
+      ?has_other_registered_address: bool, ?registered_street: String, ?registered_street_number: String,
+      ?registered_apartment_number: String?, ?registered_postal_code: String, ?registered_city: String,
+      ?registered_voivodeship: String?, ?registered_country_code: String,
+      ?has_other_correspondence_address: bool, ?correspondence_street: String, ?correspondence_street_number: String,
+      ?correspondence_apartment_number: String?, ?correspondence_postal_code: String, ?correspondence_city: String,
+      ?correspondence_voivodeship: String?, ?correspondence_country_code: String,
+      ?wealth_sources: Array[String], ?wealth_sources_other: String?, ?bo_basis: String?,
+      ?bo_ownership_percent: (Integer | Float)?, ?bo_control_path: String?, ?control_rights: Array[String]?,
+      ?control_rights_note: String?
+    }
+
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def create: (new_onboarding_data | data_hash data) -> Onboarding
+    def get: (String ref) -> OnboardingDetails
+    def list: (?per_page: Integer?, ?cursor: String?) -> CursorPage[Onboarding]
+    def iterate: (?per_page: Integer?, ?cursor: String?) { (Onboarding) -> void } -> nil
+               | (?per_page: Integer?, ?cursor: String?) -> Enumerator[Onboarding, nil]
+    def finalize: (String ref) -> OnboardingFinalization
+    def update_company: (String ref, company_data | data_hash data) -> Onboarding
+    def update_bank_account: (String ref, bank_account_data | data_hash data) -> Onboarding
+    def update_identity: (String ref, identity_data | data_hash data) -> Onboarding
+    def update_representation: (String ref, bool is_representative) -> OnboardingRepresentation
+    def upload_document: (String ref, DocumentUpload document) -> UploadedDocument
+    def add_beneficiary: (String ref, beneficiary_data | data_hash data) -> AddedBeneficiary
+    def remove_beneficiary: (String ref, String uuid) -> Onboarding
+
+    private
+
+    def update: (String ref, String segment, untyped data) -> Onboarding
+    def path: (String ref) -> String
+  end
+end

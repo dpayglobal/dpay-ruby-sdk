@@ -32,6 +32,24 @@ Wersja dogania dokumentację API dpay (OpenAPI 1.6.0) i działa z obecnym API - 
 
 ### Added
 
+- **dpay Connect** - `DPay::ConnectClient` dla platform działających w imieniu sprzedawców (klucz API partnera
+  zamiast nazwy serwisu i Secret Hash):
+  - `consents`, `onboarding` (szkic, segmenty danych, dokumenty, beneficjenci, `finalize`), `invitations`
+    i `activation`;
+  - `merchants`: lista, saldo, transakcje, rozliczenia i `account_frame`; listy mają `list` ze stronami
+    (`DPay::CursorPage`) i `iterate` (blok albo `Enumerator`);
+  - `payments.register` w imieniu sprzedawcy - ten sam `DPay::RegisterPaymentRequest`, opcjonalna opłata partnera
+    `with_connect_fee(DPay::ConnectFee)`; `DPay::Client` odrzuca żądanie z tą opłatą;
+  - `refunds.create` i `preview` oraz `payouts.create`; nieudany zwrot i nieudana wypłata (HTTP 409)
+    to wynik, nie wyjątek;
+  - klucz idempotencji jest wymaganym argumentem `idempotency_key:`, a `DPay::RegisteredPayment#idempotent_replay?`
+    i `DPay::PaymentRejectedError#idempotent_replay?` rozpoznają odpowiedź powtórzoną (`Idempotent-Replay`).
+- Webhooki partnera: 9 typów zdarzeń w `DPay::WebhookEventType::PARTNER` oraz `DPay::WebhookEvent#merchant`,
+  `#reverification`, `#authorization`, `#connect_seller_agreement`, `#invitation` i `#partner_payout`. API zdarzeń
+  i `DPay::WebhookTarget` przyjmują nadal tylko typy sprzedawcy.
+- `DPay::ApiError#error_code` i komunikat także z błędu zagnieżdżonego `{"error": {"code", "message"}}`.
+- `spec/fixtures/connect_vectors.json`: wspólne przypadki dpay Connect dla wszystkich SDK dpay (żądania,
+  odpowiedzi, błędy i webhooki; format w kluczu `_format`).
 - IPN `alias_update` (BLIK OneClick i płatności cykliczne): `DPay::IpnVerifier.construct_event` weryfikuje podpis
   `sha256(id + hash + type + version)`, `IpnType::ALIAS_UPDATE`, `IpnEvent#alias_update?` i `#alias_update`
   (`DPay::AliasUpdate` ze stałymi `change_type`, `alias_type` i `alias_status`).
@@ -80,6 +98,8 @@ Wersja dogania dokumentację API dpay (OpenAPI 1.6.0) i działa z obecnym API - 
     i kwota powyżej 0.
 - `DPay::ApiError#transaction_id` przeniesione z `DPay::PaymentRejectedError` do klasy bazowej (bez zmiany
   zachowania i konstruktora `PaymentRejectedError`).
+- Domyślny transport nie ponawia żądań: `Net::HTTP` po zerwanym połączeniu samo powtarzało GET i DELETE. Błąd sieci
+  od razu rzuca `DPay::TransportError`, a o powtórce decyduje wywołujący.
 - Podpis IPN liczy `id`, `type`, `amount`, `email` i `custom` tylko z wartości skalarnych, a `attempt` i `version`
   tylko z liczb (inaczej `0`) - jak SDK PHP.
 - Pusty identyfikator transakcji w `refunds.create`, `refunds.check_availability` i `payments.details` rzuca

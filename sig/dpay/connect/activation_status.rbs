@@ -1,0 +1,27 @@
+module DPay
+  class ActivationStatus
+    @paid: bool
+    @promo_applied: bool
+    @owner_confirmed: bool
+    @activated: bool
+
+    attr_reader status: String?
+    attr_reader amount: Money
+    attr_reader base_amount: Money
+    attr_reader promo_code: String?
+    attr_reader currency: String
+    attr_reader sender_account_match: bool?
+    attr_reader owner_result: String?
+    attr_reader bank_id: String?
+    attr_reader suggested_variant: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ActivationStatus
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def paid?: () -> bool
+    def promo_applied?: () -> bool
+    def owner_confirmed?: () -> bool
+    def activated?: () -> bool
+  end
+end

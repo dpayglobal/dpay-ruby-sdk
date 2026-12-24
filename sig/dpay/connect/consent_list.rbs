@@ -1,0 +1,12 @@
+module DPay
+  class ConsentList
+    attr_reader locale: String?
+    attr_reader audience: String?
+    attr_reader items: Array[Consent]
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConsentList
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end
