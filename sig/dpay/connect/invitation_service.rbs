@@ -1,0 +1,23 @@
+module DPay
+  class InvitationService
+    type data_hash = Hash[String, untyped] | Hash[Symbol, untyped]
+
+    # Fields of the API; the keys may be Strings too.
+    type invitation_data = {
+      ?role: String, ?first_name: String, ?last_name: String, ?email: String, ?phone: String,
+      ?external_ref: String?, ?power_of_attorney_document_id: Integer?
+    }
+
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def create: (String ref, invitation_data | data_hash data) -> Invitation
+    def list: (String ref) -> Array[Invitation]
+    def resend: (String ref, Integer id) -> Invitation
+    def cancel: (String ref, Integer id) -> Invitation
+
+    private
+
+    def path: (String ref) -> String
+  end
+end

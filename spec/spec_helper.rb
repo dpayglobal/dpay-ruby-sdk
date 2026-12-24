@@ -4,6 +4,9 @@ require "dpay"
 
 require_relative "support/golden"
 require_relative "support/api_vectors"
+require_relative "support/connect_vectors"
+require_relative "support/connect_call"
+require_relative "support/connect_models"
 
 RSpec.configure do |config|
   config.disable_monkey_patching!

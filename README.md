@@ -324,6 +324,110 @@ dpay.cards.capture(
 dpay.cards.cancel("identyfikator-transakcji") # bez kwoty: cała nieprzechwycona reszta
 ```
 
+## dpay Connect
+
+`DPay::ConnectClient` jest dla platform (partnerów), które zakładają konta sprzedawcom i działają w ich imieniu. Ma
+własny klucz API - bez nazwy serwisu, Secret Hash i sum kontrolnych - i nie zmienia nic w `DPay::Client`.
+
+```ruby
+connect = DPay::ConnectClient.new(api_key: "dp_test_...")
+```
+
+Sprzedawcę wskazuje Twoja referencja (`ref`): litery, cyfry, `.`, `_` i `-`, najwyżej 128 znaków. O trybie (sandbox
+czy produkcja) decyduje konto partnera, nie prefiks klucza.
+
+### Onboarding sprzedawcy
+
+```ruby
+consents = connect.consents.list # pokaż zgody sprzedawcy: consents.items, title, content_markdown
+
+connect.onboarding.create({
+  partner_external_ref: "seller-42",
+  first_name: "Jan",
+  last_name: "Przykładowy",
+  email: "jan@sprzedawca.example",
+  phone: "500600700",
+  consents: [1, 2] # id zaakceptowanych zgód
+})
+connect.onboarding.update_company("seller-42", { has_nip: true, nip: "...", company_name: "..." })
+
+next_action = connect.onboarding.finalize("seller-42").next_action
+next_action&.url # dalszy krok na stronie dpay - przekieruj tam sprzedawcę
+```
+
+Dane segmentów to `Hash` z nazwami pól API (klucze `Symbol` albo `String`; lista pól jest w sygnaturach RBS). Sprawdza
+je API (`DPay::InvalidRequestError#field_errors`), a każda aktualizacja zastępuje cały segment. Pozostałe metody:
+`update_bank_account`, `update_identity`, `update_representation`, `upload_document` (`DPay::DocumentUpload`),
+`add_beneficiary`, `remove_beneficiary`, a także `connect.invitations` (zaproszenia reprezentantów i beneficjentów)
+i `connect.activation` (opłata aktywacyjna i sprawdzenie właściciela rachunku).
+
+### Płatność w imieniu sprzedawcy
+
+```ruby
+request = DPay::RegisterPaymentRequest
+  .create(DPay::Money.pln(10_000), DPay::TransactionType::TRANSFERS, urls)
+  .with_description("Zamówienie #1234")
+  .with_connect_fee(DPay::ConnectFee.create(DPay::Money.pln(500))) # opcjonalnie: Twoja opłata za tę płatność
+
+begin
+  payment = connect.payments.register("seller-42", request, idempotency_key: "order-1234-1")
+  payment.redirect_url
+  payment.idempotent_replay? # true - płatność z wcześniejszego żądania z tym kluczem
+rescue DPay::PaymentRejectedError
+  # odmowa jest zapisana pod tym kluczem - kolejna próba potrzebuje nowego, np. "order-1234-2"
+end
+```
+
+Connect obsługuje PLN i `transactionType` `transfers`. Zlecenie wypłaty, preautoryzację i płatności cykliczne SDK
+odrzuca przed wysłaniem.
+
+### Klucze idempotencji
+
+Klucz jest wymagany w `payments.register`, `refunds.create` i `payouts.create`, a SDK nigdy nie tworzy go sam i nie
+ponawia żądań. Zapisz go przed wysłaniem:
+
+- błąd sieci (`DPay::TransportError`) lub 5xx (`DPay::ApiServerError`) - powtórz z tym samym kluczem i tymi samymi
+  danymi;
+- `PAYMENT_IN_PROGRESS` lub `PAYMENT_PENDING_RECONCILIATION` (`error_code`, HTTP 409) - wynik nie jest jeszcze
+  znany, nie używaj nowego klucza;
+- odmowa płatności, nieudany zwrot lub nieudana wypłata - nowa próba potrzebuje nowego klucza.
+
+Wypłata bez obiektu wypłaty w odpowiedzi (`payout` zwraca `nil`) nie jest chroniona kluczem: powtórka po zakończeniu
+pierwszej zleca kolejną wypłatę dostępnego salda.
+
+### Zwroty, wypłaty i dane sprzedawcy
+
+```ruby
+refund_request = DPay::ConnectRefundRequest
+  .create(payment.transaction_id, DPay::Money.pln(2500))
+  .with_reason("Zwrot towaru")
+
+if connect.refunds.preview("seller-42", refund_request).can_request?
+  refund = connect.refunds.create("seller-42", refund_request, idempotency_key: "refund-77")
+  refund.succeeded? # failed?, pending? - wtedy powtórz z tym samym kluczem
+end
+
+payout = connect.payouts.create("seller-42", idempotency_key: "payout-seller-42-2026-12-01") # całe dostępne saldo
+payout.failed?
+
+connect.merchants.get("seller-42").balance
+connect.merchants.iterate_transactions("seller-42") do |transaction|
+  transaction.value # np. "100.00"; refunded_amount_minor - grosze
+end
+connect.merchants.iterate(per_page: 100).first(10) # bez bloku: Enumerator, kolejne strony pobiera w miarę potrzeby
+connect.merchants.account_frame("seller-42").embed_url # panel sprzedawcy do osadzenia w iframe
+```
+
+Nieudany zwrot i nieudana wypłata to wynik, nie wyjątek - sprawdź `failed?`. Zwroty płatności produkcyjnych API
+odrzuca obecnie kodem `CONNECT_LIVE_REFUND_NOT_READY`.
+
+### Webhooki partnera
+
+`DPay::WebhookVerifier` działa tak samo jak dla sprzedawcy. Zdarzenia partnera (`DPay::WebhookEventType::PARTNER`) mają
+obiekty `merchant`, `reverification`, `authorization`, `connect_seller_agreement`, `invitation` i `partner_payout`,
+a sprzedawcę wskazuje `merchant_ref`. Endpoint partnera i adres podany w płatności (`with_webhook`) mają różne
+sekrety `whsec_...` - weryfikuj każdy adres jego sekretem.
+
 ## Obsługa błędów
 
 Wszystkie wyjątki SDK dołączają moduł `DPay::Error`, więc `rescue DPay::Error` łapie każdy z nich.
@@ -375,6 +479,9 @@ ma każdy `DPay::ApiError` (z pól `transactionId` i `cardError` błędu API pł
 | `timeout` | `Integer` | Timeout HTTP w sekundach (domyślnie `30`) |
 | `http_client` | obiekt z metodą `#request` | Własny transport, np. proxy, retry albo testy |
 | `base_urls` | `Hash` | Nadpisanie hostów API: `api_payments`, `panel`, `gateway` |
+
+`DPay::ConnectClient` przyjmuje `api_key` (wymagane, `dp_live_...` lub `dp_test_...`) zamiast `service`
+i `secret_hash`; pozostałe opcje są takie same.
 
 ## Testowanie integracji
 

@@ -1,0 +1,13 @@
+module DPay
+  class SettlementDetails
+    attr_reader settlement: Settlement
+    attr_reader summary: SettlementSummary
+    attr_reader transactions: Array[SettlementTransaction]
+    attr_reader meta: PageMeta
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> SettlementDetails
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

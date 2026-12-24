@@ -3,11 +3,15 @@
 module DPay
   # Webhook event envelope: {id, type, api_version, created, livemode, service, [merchant_ref], data: {object}}.
   # data.object is available as a Hash (#object) and as a typed model of its kind: #payment, #refund,
-  # #recurring_payment, #payout - amounts in minor units.
+  # #recurring_payment, #payout - amounts in minor units. Events sent only to a dpay Connect partner have #merchant,
+  # #reverification, #authorization, #connect_seller_agreement, #invitation and #partner_payout.
   class WebhookEvent
     # created: event time in UTC ("YYYY-MM-DDTHH:MM:SSZ") - not the delivery time, do not use it against replays.
-    # service: nil for account events (payouts) and test events. merchant_ref: only in events sent to a dpay Connect
-    # partner. object_type: "payment", "refund", "recurring_payment", "payout" or "webhook_endpoint".
+    # service: nil for account events (payouts), partner events and test events. merchant_ref: reference of the seller
+    # (the On-Behalf-Of value), only in events sent to a dpay Connect partner; nil for the partner's own payouts and
+    # test events. object_type: "payment", "refund", "recurring_payment", "payout", "webhook_endpoint", and for a dpay
+    # Connect partner also "merchant", "reverification", "authorization", "connect_seller_agreement", "invitation",
+    # "partner_payout".
     attr_reader :id, :type, :api_version, :created, :service, :merchant_ref, :object, :object_type, :raw
 
     def self.from_api(data)
@@ -53,6 +57,38 @@ module DPay
     # The "payout" object of payout.* events (DPay::PayoutObject); nil for other objects.
     def payout
       @object_type == "payout" ? PayoutObject.from_api(@object) : nil
+    end
+
+    # The "merchant" object of merchant.updated events (DPay::MerchantObject); nil for other objects.
+    def merchant
+      @object_type == "merchant" ? MerchantObject.from_api(@object) : nil
+    end
+
+    # The "reverification" object of reverification.submitted events (DPay::ReverificationObject); nil for other
+    # objects.
+    def reverification
+      @object_type == "reverification" ? ReverificationObject.from_api(@object) : nil
+    end
+
+    # The "authorization" object of authorization.revoked events (DPay::AuthorizationObject); nil for other objects.
+    def authorization
+      @object_type == "authorization" ? AuthorizationObject.from_api(@object) : nil
+    end
+
+    # The "connect_seller_agreement" object of connect.seller_agreement.accepted events
+    # (DPay::ConnectSellerAgreementObject); nil for other objects.
+    def connect_seller_agreement
+      @object_type == "connect_seller_agreement" ? ConnectSellerAgreementObject.from_api(@object) : nil
+    end
+
+    # The "invitation" object of invitation.* events (DPay::InvitationObject); nil for other objects.
+    def invitation
+      @object_type == "invitation" ? InvitationObject.from_api(@object) : nil
+    end
+
+    # The "partner_payout" object of partner_payout.* events (DPay::PartnerPayoutObject); nil for other objects.
+    def partner_payout
+      @object_type == "partner_payout" ? PartnerPayoutObject.from_api(@object) : nil
     end
 
     private

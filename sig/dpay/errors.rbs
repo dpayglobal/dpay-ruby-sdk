@@ -74,9 +74,11 @@ module DPay
   end
 
   class PaymentRejectedError < ApiError
+    @idempotent_replay: bool
+
     attr_reader error_description: String?
 
-    def self.from_api: (Hash[String, untyped] data) -> PaymentRejectedError
+    def self.from_api: (Hash[String, untyped] data, ?bool idempotent_replay) -> PaymentRejectedError
 
     def initialize: (
       String message,
@@ -85,8 +87,10 @@ module DPay
       ?Hash[String, Array[String]] field_errors,
       ?String raw_body,
       ?String? transaction_id,
-      ?String? error_description
+      ?String? error_description,
+      ?bool idempotent_replay
     ) -> void
+    def idempotent_replay?: () -> bool
   end
 
   class CardPaymentError < ApiError

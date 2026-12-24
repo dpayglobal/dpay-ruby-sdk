@@ -1,0 +1,16 @@
+module DPay
+  module Internal
+    class ApiKey
+      PATTERN: Regexp
+
+      @value: ^() -> String
+
+      def initialize: (untyped value) -> void
+      def reveal: () -> String
+
+      private
+
+      def reject: () -> bot
+    end
+  end
+end

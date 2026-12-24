@@ -1,0 +1,25 @@
+module DPay
+  class Invitation
+    ROLE_REPRESENTATIVE: String
+    ROLE_BENEFICIAL_OWNER: String
+    STATUS_PENDING: String
+    STATUS_CONTACT_VERIFIED: String
+    STATUS_IDENTITY_IN_PROGRESS: String
+    STATUS_IDENTITY_VERIFIED: String
+    STATUS_COMPLETED: String
+    STATUS_EXPIRED: String
+    STATUS_CANCELLED: String
+
+    attr_reader invitation_id: Integer
+    attr_reader role: String
+    attr_reader external_ref: String?
+    attr_reader hosted_url: String
+    attr_reader status: String
+    attr_reader expires_at: String
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> Invitation
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

@@ -1,0 +1,20 @@
+module DPay
+  class ConnectClient
+    attr_reader config: ConnectConfig
+    attr_reader consents: ConsentService
+    attr_reader onboarding: OnboardingService
+    attr_reader invitations: InvitationService
+    attr_reader activation: ActivationService
+    attr_reader merchants: MerchantService
+    attr_reader payments: ConnectPaymentService
+    attr_reader refunds: ConnectRefundService
+    attr_reader payouts: ConnectPayoutService
+
+    def initialize: (
+      api_key: String,
+      ?timeout: Integer,
+      ?http_client: untyped?,
+      ?base_urls: Hash[untyped, String]?
+    ) -> void
+  end
+end

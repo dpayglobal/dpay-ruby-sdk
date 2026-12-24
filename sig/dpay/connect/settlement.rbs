@@ -1,0 +1,21 @@
+module DPay
+  class Settlement
+    @declined: bool?
+
+    attr_reader id: Integer
+    attr_reader state: Integer
+    attr_reader net: String
+    attr_reader fee: String
+    attr_reader gross: String
+    attr_reader currency: String
+    attr_reader created_at: String?
+    attr_reader exported_at: String?
+    attr_reader type: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> Settlement
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def declined?: () -> bool?
+  end
+end

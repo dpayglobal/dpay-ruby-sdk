@@ -176,6 +176,25 @@ RSpec.describe "DPay webhook objects" do
     expect(webhook.object_type).to eq("webhook_endpoint")
   end
 
+  # Every partner event is covered by connect_vectors.json; here only what the vectors cannot express.
+  it "reads the amount of a partner payout as Money" do
+    webhook = event("partner_payout.paid", { "object" => "partner_payout", "id" => 15, "amount" => 12_345,
+                                             "currency" => "PLN", "status" => "paid",
+                                             "paid_at" => "2026-12-01T10:00:00Z" })
+
+    expect(webhook.partner_payout.amount).to eq(DPay::Money.pln(12_345))
+    expect(webhook.payout).to be_nil
+    expect(webhook.merchant).to be_nil
+  end
+
+  # The API refuses partner types in a per-request webhook and in the merchant Events API.
+  it "keeps the partner types apart from the merchant types" do
+    expect(DPay::WebhookEventType::PARTNER & DPay::WebhookEventType::MERCHANT).to be_empty
+    expect do
+      DPay::WebhookTarget.create("https://shop.example/webhook", [DPay::WebhookEventType::PARTNER_PAYOUT_PAID])
+    end.to raise_error(DPay::InvalidArgumentError)
+  end
+
   it "falls back on missing or malformed fields" do
     payment = DPay::PaymentObject.from_api(
       { "object" => "payment", "currency" => "xx", "amount" => "10.00", "failure" => { "code" => "", "retryable" => 1,

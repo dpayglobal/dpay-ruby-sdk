@@ -1,0 +1,9 @@
+module DPay
+  class AddedBeneficiary < Onboarding
+    attr_reader beneficiary_uuid: String
+
+    def self.from_api: (Hash[String, untyped] data) -> AddedBeneficiary
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

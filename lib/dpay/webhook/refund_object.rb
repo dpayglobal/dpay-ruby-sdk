@@ -6,8 +6,9 @@ module DPay
     STATUS_SUCCEEDED = "succeeded"
     STATUS_FAILED = "failed"
 
-    # id: refund ID ("ZWROT-..."); nil for a refund rejected before it was created. payment: ID of the refunded
-    # payment. failure: rejection reason in refund.failed, e.g. "refund_window_expired".
+    # id: refund ID ("ZWROT-...", for a dpay Connect refund the UUID from ConnectRefund#id); nil for a refund rejected
+    # before it was created. payment: ID of the refunded payment. failure: rejection reason in refund.failed, e.g.
+    # "refund_window_expired".
     attr_reader :id, :payment, :status, :currency, :amount, :created, :succeeded_at, :failure, :raw
 
     def self.from_api(data)

@@ -11,6 +11,9 @@ RSpec.describe "Strict pattern anchors" do
       DPay::Config.new(service: "MyShop", secret_hash: "secret123", http_client: transport), transport
     )
   end
+  let(:connect) do
+    DPay::ConnectClient.new(api_key: "dp_test_ExampleKeyExampleKeyExampleKey000001", http_client: transport)
+  end
   let(:request) do
     DPay::RegisterPaymentRequest.create(
       DPay::Money.pln(1000), DPay::TransactionType::TRANSFERS,
@@ -41,6 +44,22 @@ RSpec.describe "Strict pattern anchors" do
       -> { recurring.with_init_date("2026-12-01\n") } => %(Date "2026-12-01\n" must be in YYYY-MM-DD format),
       -> { DPay::EventService.new(api).list({ "starting_after" => "evt_01k6a8q2m4pz7h8c3v5n9t2x6y\n" }) } =>
         "starting_after must be an event id (evt_...)"
+    }.each do |call, message|
+      expect { call.call }.to raise_error(DPay::InvalidArgumentError, message)
+    end
+    expect(transport.requests).to be_empty
+  end
+
+  it "rejects a trailing newline in every Connect argument" do
+    {
+      -> { DPay::ConnectClient.new(api_key: "dp_test_ExampleKeyExampleKeyExampleKey000001\n") } =>
+        /\Aapi_key must be a dpay Connect API key/,
+      -> { connect.merchants.get("seller-1\n") } => /\Aref must be non-empty and contain only/,
+      -> { connect.onboarding.create({ partner_external_ref: "seller-1\n" }) } =>
+        /\Apartner_external_ref must be non-empty and contain only/,
+      -> { connect.onboarding.remove_beneficiary("seller-1", "x\ny") } => /\Auuid must be non-empty and contain only/,
+      -> { connect.payouts.create("seller-1", idempotency_key: "payout-1\n") } =>
+        /\AIdempotency key must be 1-100 characters/
     }.each do |call, message|
       expect { call.call }.to raise_error(DPay::InvalidArgumentError, message)
     end

@@ -1,0 +1,12 @@
+module DPay
+  class ConnectRefundService
+    PATH: String
+    PREVIEW_PATH: String
+
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def create: (String ref, ConnectRefundRequest request, idempotency_key: String) -> ConnectRefund
+    def preview: (String ref, ConnectRefundRequest request) -> ConnectRefundPreview
+  end
+end

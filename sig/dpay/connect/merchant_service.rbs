@@ -1,0 +1,26 @@
+module DPay
+  class MerchantService
+    PATH: String
+
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def list: (?per_page: Integer?, ?cursor: String?) -> CursorPage[Merchant]
+    def iterate: (?per_page: Integer?, ?cursor: String?) { (Merchant) -> void } -> nil
+               | (?per_page: Integer?, ?cursor: String?) -> Enumerator[Merchant, nil]
+    def get: (String ref) -> MerchantDetails
+    def transactions: (String ref, ?per_page: Integer?, ?cursor: String?) -> CursorPage[MerchantTransaction]
+    def iterate_transactions: (String ref, ?per_page: Integer?, ?cursor: String?) { (MerchantTransaction) -> void } -> nil
+                            | (String ref, ?per_page: Integer?, ?cursor: String?) -> Enumerator[MerchantTransaction, nil]
+    def settlements: (String ref, ?per_page: Integer?, ?cursor: String?) -> CursorPage[Settlement]
+    def iterate_settlements: (String ref, ?per_page: Integer?, ?cursor: String?) { (Settlement) -> void } -> nil
+                           | (String ref, ?per_page: Integer?, ?cursor: String?) -> Enumerator[Settlement, nil]
+    def settlement: (String ref, Integer id, ?page: Integer?, ?per_page: Integer?) -> SettlementDetails
+    def account_frame: (String ref) -> AccountFrame
+
+    private
+
+    def page: [I] (String path, CursorPage::_Model[I] model, Integer? per_page, String? cursor) -> CursorPage[I]
+    def path: (String ref) -> String
+  end
+end

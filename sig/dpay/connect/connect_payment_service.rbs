@@ -1,0 +1,11 @@
+module DPay
+  class ConnectPaymentService
+    PATH: String
+    REPLAY_HEADER: String
+
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def register: (String ref, RegisterPaymentRequest request, idempotency_key: String) -> RegisteredPayment
+  end
+end

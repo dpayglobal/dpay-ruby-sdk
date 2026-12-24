@@ -1,0 +1,21 @@
+module DPay
+  module Internal
+    module ConnectInput
+      SEGMENT: Regexp
+      DOT_SEGMENTS: Array[String]
+      NEW_REF_MAX: Integer
+      REGISTRATION_KEY: Regexp
+      OPERATION_KEY: Regexp
+
+      def self?.ref: (untyped value, ?String field) -> String
+      def self?.segment: (untyped value, String field) -> String
+      def self?.id: (untyped value, ?String field) -> String
+      def self?.data: (untyped value) -> Hash[String, untyped]
+      def self?.new_onboarding: (untyped value) -> Hash[String, untyped]
+      def self?.registration_key: (untyped value) -> String
+      def self?.operation_key: (untyped value) -> String
+      def self?.pln: (Money amount, String field) -> Money
+      def self?.matches?: (untyped value, Regexp pattern) -> bool
+    end
+  end
+end

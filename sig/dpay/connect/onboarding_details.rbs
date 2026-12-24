@@ -1,0 +1,10 @@
+module DPay
+  class OnboardingDetails < Onboarding
+    attr_reader next_action: NextAction?
+    attr_reader invited: Array[Invitation]
+
+    def self.from_api: (Hash[String, untyped] data) -> OnboardingDetails
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

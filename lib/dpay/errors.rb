@@ -66,20 +66,28 @@ module DPay
     # from ApiError.
     attr_reader :error_description
 
-    def self.from_api(data)
+    def self.from_api(data, idempotent_replay = false) # rubocop:disable Style/OptionalBooleanParameter
       message = %w[message msg].filter_map { |key| data[key] if data[key].is_a?(String) }.first || "Payment rejected"
       additional = data["additionalInfo"].is_a?(Hash) ? data["additionalInfo"] : {}
       error_code = [data["errorcode"], additional["error"]].find { |code| code.is_a?(String) }
       transaction_id = data["transactionId"].nil? ? nil : Internal::PHP.strval(data["transactionId"])
       description = additional["error_description"].is_a?(String) ? additional["error_description"] : nil
 
-      new(message, 200, error_code, {}, Internal::PHP.json_encode(data), transaction_id, description)
+      new(message, 200, error_code, {}, Internal::PHP.json_encode(data), transaction_id, description, idempotent_replay)
     end
 
-    def initialize(message, http_status, error_code = nil, field_errors = {}, raw_body = "", transaction_id = nil,
-                   error_description = nil)
+    def initialize(message, http_status, error_code = nil, field_errors = {}, raw_body = "", # rubocop:disable Metrics/ParameterLists
+                   transaction_id = nil, error_description = nil,
+                   idempotent_replay = false) # rubocop:disable Style/OptionalBooleanParameter
       super(message, http_status, error_code, field_errors, raw_body, nil, transaction_id)
       @error_description = error_description
+      @idempotent_replay = idempotent_replay
+    end
+
+    # True when the API repeated the decline of an earlier request with the same idempotency key (DPay::ConnectClient
+    # only) - a new attempt needs a new key.
+    def idempotent_replay?
+      @idempotent_replay
     end
   end
 

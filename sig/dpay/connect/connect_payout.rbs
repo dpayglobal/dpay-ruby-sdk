@@ -1,0 +1,19 @@
+module DPay
+  class ConnectPayout
+    STATUS_SUCCEEDED: String
+    STATUS_SUBMITTED: String
+    STATUS_PENDING_RECONCILIATION: String
+    STATUS_FAILED: String
+
+    attr_reader id: String
+    attr_reader status: String
+    attr_reader amount: String
+    attr_reader currency: String
+    attr_reader account: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectPayout
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

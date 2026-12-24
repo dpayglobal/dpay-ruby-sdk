@@ -30,6 +30,8 @@ module DPay
         http.open_timeout = CONNECT_TIMEOUT
         http.read_timeout = @timeout
         http.write_timeout = @timeout
+        # Net::HTTP repeats GET and DELETE on its own after a network error - the caller decides about that
+        http.max_retries = 0
 
         response = http.request(build_request(uri, api_request))
 

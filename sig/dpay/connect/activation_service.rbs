@@ -1,0 +1,26 @@
+module DPay
+  class ActivationService
+    PURPOSE_ACTIVATION_PAYMENT: String
+    PURPOSE_ACCOUNT_OWNERSHIP: String
+    VARIANT_RETAIL: String
+    VARIANT_COMPANY: String
+
+    type data_hash = Hash[String, untyped] | Hash[Symbol, untyped]
+
+    # Fields of the API; the keys may be Strings too.
+    type activation_data = { ?bank_id: String, ?account_variant: String?, ?promo_code: String? }
+    type owner_verification_data = { ?bank_id: String?, ?account_variant: String? }
+
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def banks: (String ref, ?purpose: String?) -> Array[ActivationBank]
+    def start: (String ref, activation_data | data_hash data) -> ActivationPayment
+    def status: (String ref, ?promo: String?) -> ActivationStatus
+    def verify_owner: (String ref, ?owner_verification_data | data_hash data) -> OwnerVerification
+
+    private
+
+    def path: (String ref) -> String
+  end
+end

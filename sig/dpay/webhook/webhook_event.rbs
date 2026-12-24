@@ -20,6 +20,12 @@ module DPay
     def refund: () -> RefundObject?
     def recurring_payment: () -> RecurringPaymentObject?
     def payout: () -> PayoutObject?
+    def merchant: () -> MerchantObject?
+    def reverification: () -> ReverificationObject?
+    def authorization: () -> AuthorizationObject?
+    def connect_seller_agreement: () -> ConnectSellerAgreementObject?
+    def invitation: () -> InvitationObject?
+    def partner_payout: () -> PartnerPayoutObject?
 
     private
 
