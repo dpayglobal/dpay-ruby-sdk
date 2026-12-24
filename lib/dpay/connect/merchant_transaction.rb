@@ -3,7 +3,7 @@
 module DPay
   # Ledger row of a seller. For a seller you onboarded the list also holds refunds, captures and balance charges: their
   # payment_id has a prefix (e.g. "ZWROT-", "CAPTURE-", "CHARGE-") and the value can be negative, so summing the values
-  # gives net movements, not sales.
+  # gives net movements, not sales. A refund of a Connect payment adds no row, it only raises refunded_amount_minor.
   class MerchantTransaction
     # Expired or cancelled.
     STATUS_CANCELED = -1

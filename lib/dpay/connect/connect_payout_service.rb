@@ -15,7 +15,7 @@ module DPay
     # and a repeat after the first payout has finished orders another one. A new attempt after a failed payout needs a
     # new key. The SDK never repeats a request on its own.
     #
-    # idempotency_key: 1-100 characters: letters, digits, "_", ".", ":", "-".
+    # idempotency_key: 1-100 characters: letters, digits, "_", ".", ":", "-"; unique across all your sellers.
     def create(ref, idempotency_key:)
       response = @api.partner_raw(
         "POST",
