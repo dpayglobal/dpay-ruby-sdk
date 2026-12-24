@@ -1,0 +1,9 @@
+module DPay
+  class UploadedDocument < Onboarding
+    attr_reader document_id: Integer
+
+    def self.from_api: (Hash[String, untyped] data) -> UploadedDocument
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

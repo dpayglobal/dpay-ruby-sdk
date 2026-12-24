@@ -2,7 +2,8 @@
 
 module DPay
   # Per-request webhook address (the "webhook" object of a payment registration, refund or card capture). Events of
-  # this payment go to this URL, signed with the service's webhook secret, on top of the endpoints set in the panel.
+  # this payment go to this URL, signed with the service's webhook secret (dpay Connect: with the partner's secret for
+  # request addresses), on top of the endpoints set in the panel.
   class WebhookTarget
     HTTPS_URL = %r{\Ahttps://[^\s]+\z}i
     URL_MAX = 500

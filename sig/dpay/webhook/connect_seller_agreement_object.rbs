@@ -1,0 +1,15 @@
+module DPay
+  class ConnectSellerAgreementObject
+    STATUS_ACCEPTED: String
+
+    attr_reader id: String
+    attr_reader status: String?
+    attr_reader channel: String?
+    attr_reader accepted_at: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectSellerAgreementObject
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

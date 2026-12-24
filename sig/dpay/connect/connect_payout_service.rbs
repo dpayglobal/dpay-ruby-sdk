@@ -1,0 +1,8 @@
+module DPay
+  class ConnectPayoutService
+    @api: Internal::ConnectRequestor
+
+    def initialize: (Internal::ConnectRequestor api) -> void
+    def create: (String ref, idempotency_key: String) -> ConnectPayoutResult
+  end
+end

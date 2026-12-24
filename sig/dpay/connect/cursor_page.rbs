@@ -1,0 +1,18 @@
+module DPay
+  class CursorPage[T]
+    # Class of the items of a page.
+    interface _Model[I]
+      def from_api: (Hash[String, untyped] data) -> I
+    end
+
+    attr_reader items: Array[T]
+    attr_reader next_cursor: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: [I] (Hash[String, untyped] response, _Model[I] model) -> CursorPage[I]
+    def self.each_item: [I] (String? cursor, ^(I) -> void consumer) { (String? cursor) -> CursorPage[I] } -> nil
+
+    def initialize: (Hash[String, untyped] response, _Model[T] model) -> void
+    def has_more?: () -> bool
+  end
+end

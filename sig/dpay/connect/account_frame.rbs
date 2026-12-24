@@ -1,0 +1,11 @@
+module DPay
+  class AccountFrame
+    attr_reader embed_url: String
+    attr_reader expires_at: String
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> AccountFrame
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

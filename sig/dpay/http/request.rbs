@@ -1,12 +1,21 @@
 module DPay
   module HTTP
     class Request
+      MASK: String
+
+      @headers: Hash[String, String]
+      @reveal_headers: (^() -> Hash[String, String])?
+
       attr_reader method: String
       attr_reader url: String
-      attr_reader headers: Hash[String, String]
       attr_reader body: String?
 
       def initialize: (String method, String url, ?Hash[String, String] headers, ?String? body) -> void
+      def headers: () -> Hash[String, String]
+
+      private
+
+      def authorization?: (untyped name) -> bool
     end
   end
 end

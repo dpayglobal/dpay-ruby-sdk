@@ -1,0 +1,22 @@
+module DPay
+  class MerchantTransaction
+    STATUS_CANCELED: Integer
+    STATUS_CREATED: Integer
+    STATUS_PAID: Integer
+    STATUS_PROCESSING: Integer
+    STATUS_CAPTURED: Integer
+
+    attr_reader payment_id: String
+    attr_reader value: String
+    attr_reader status: Integer
+    attr_reader payment_method: String
+    attr_reader refunded_amount_minor: Integer
+    attr_reader created_at: String?
+    attr_reader paid_at: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> MerchantTransaction
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

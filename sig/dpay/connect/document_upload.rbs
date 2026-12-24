@@ -1,0 +1,17 @@
+module DPay
+  class DocumentUpload
+    TYPE_POWER_OF_ATTORNEY: String
+    TYPE_ID_CARD: String
+    TYPE_PASSPORT: String
+    TYPE_BENEFICIAL_OWNER_DOC: String
+    TYPE_KRS: String
+    TYPE_CEIDG: String
+    TYPE_OTHER: String
+
+    def self.create: (document_type: String, subject: String, filename: String, contents: String) -> DocumentUpload
+    def self.regulated: (document_id: Integer, filename: String, contents: String) -> DocumentUpload
+
+    def initialize: (Hash[String, untyped] classification, String filename, String contents) -> void
+    def to_h: () -> Hash[String, untyped]
+  end
+end

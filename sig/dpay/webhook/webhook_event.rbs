@@ -16,6 +16,16 @@ module DPay
 
     def initialize: (Hash[String, untyped] data) -> void
     def livemode?: () -> bool
+    def payment: () -> PaymentObject?
+    def refund: () -> RefundObject?
+    def recurring_payment: () -> RecurringPaymentObject?
+    def payout: () -> PayoutObject?
+    def merchant: () -> MerchantObject?
+    def reverification: () -> ReverificationObject?
+    def authorization: () -> AuthorizationObject?
+    def connect_seller_agreement: () -> ConnectSellerAgreementObject?
+    def invitation: () -> InvitationObject?
+    def partner_payout: () -> PartnerPayoutObject?
 
     private
 

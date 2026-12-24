@@ -11,6 +11,7 @@ RSpec.describe DPay::HTTP::NetHTTPClient do
     allow(http_double).to receive(:open_timeout=)
     allow(http_double).to receive(:read_timeout=)
     allow(http_double).to receive(:write_timeout=)
+    allow(http_double).to receive(:max_retries=)
   end
 
   def net_response(code, body, headers = {})

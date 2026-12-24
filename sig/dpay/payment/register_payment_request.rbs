@@ -8,9 +8,15 @@ module DPay
     REFERENCE_MAX: Integer
     TOGGLES: Hash[String, Symbol]
     RECURRING_CONFLICTS: Array[String]
+    FORBIDDEN_CHANNELS: Array[String]
+    PHONE_NUMBER_LENGTH: Range[Integer]
+    ALIAS_IPN_URL_MAX: Integer
+    EFAKTURA_CONFLICTS: Array[String]
+    CONNECT_UNSUPPORTED: Array[String]
 
     @optional: Hash[String, untyped]
     @recurring_registration: RecurringRegistration?
+    @connect_fee: ConnectFee?
 
     attr_reader amount: Money
 
@@ -53,14 +59,22 @@ module DPay
     def with_products: (Array[Hash[String, untyped]] products) -> self
     def with_efaktura: (?InvoiceDetails? invoice) -> self
 
+    def with_connect_fee: (ConnectFee fee) -> self
     def to_body: (String service) -> Hash[String, untyped]
+    def to_connect_body: () -> Hash[String, untyped]
 
     private
 
+    def body_fields: () -> Hash[String, untyped]
+    def assert_connect_scope: () -> void
     def set: (String key, untyped value) -> self
     def append: (Hash[String, untyped] body, String key) -> void
     def append_payer: (Hash[String, untyped] body) -> void
     def append_toggles: (Hash[String, untyped] body) -> void
+    def assert_amount_currency: (untyped currency_code) -> void
+    def channel?: () -> bool
+    def assert_direct_channel: () -> void
+    def assert_efaktura_combination: () -> void
     def ip_address?: (untyped value) -> bool
     def assert_recurring_combination: () -> void
     def assert_recurring_requirements: (bool charge) -> void

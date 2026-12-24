@@ -1,0 +1,12 @@
+module DPay
+  class ConnectFee
+    @amount: Money?
+    @allocation: Array[Hash[String, untyped]]
+
+    def self.create: (?Money? amount) -> ConnectFee
+
+    def initialize: (?Money? amount) -> void
+    def with_allocation: (String item_ref, Money paid_amount, Money fee_gross) -> self
+    def to_h: () -> Hash[String, untyped]
+  end
+end

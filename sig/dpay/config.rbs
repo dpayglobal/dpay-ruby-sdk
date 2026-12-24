@@ -19,7 +19,5 @@ module DPay
     private
 
     def non_empty_string: (untyped value, String name) -> String
-    def positive_integer: (untyped value) -> Integer
-    def transport: (untyped value) -> untyped
   end
 end

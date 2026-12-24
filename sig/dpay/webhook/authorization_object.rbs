@@ -1,0 +1,13 @@
+module DPay
+  class AuthorizationObject
+    STATUS_REVOKED: String
+
+    attr_reader status: String?
+    attr_reader revoked_at: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> AuthorizationObject
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

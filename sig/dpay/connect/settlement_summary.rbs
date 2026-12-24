@@ -1,0 +1,13 @@
+module DPay
+  class SettlementSummary
+    attr_reader net: String
+    attr_reader fee: String
+    attr_reader gross: String
+    attr_reader count: Integer
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> SettlementSummary
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

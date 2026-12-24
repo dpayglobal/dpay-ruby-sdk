@@ -1,0 +1,11 @@
+module DPay
+  class MerchantDetails < Merchant
+    attr_reader balance: MerchantBalance?
+    attr_reader balance_status: String?
+    attr_reader connect_balance: ConnectBalance?
+
+    def self.from_api: (Hash[String, untyped] data) -> MerchantDetails
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

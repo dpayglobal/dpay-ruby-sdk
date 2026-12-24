@@ -1,0 +1,18 @@
+module DPay
+  class SettlementTransaction
+    attr_reader payment_id: String?
+    attr_reader date: String?
+    attr_reader net: String
+    attr_reader fee: String
+    attr_reader gross: String
+    attr_reader service_id: Integer?
+    attr_reader service_name: String?
+    attr_reader custom: String?
+    attr_reader ipksef: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> SettlementTransaction
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

@@ -1,0 +1,17 @@
+module DPay
+  class ActivationPayment
+    @simulated: bool
+
+    attr_reader redirect_url: String?
+    attr_reader status: String
+    attr_reader amount: Money
+    attr_reader currency: String
+    attr_reader promo_code: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ActivationPayment
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def simulated?: () -> bool
+  end
+end

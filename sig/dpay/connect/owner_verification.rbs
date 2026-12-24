@@ -1,0 +1,10 @@
+module DPay
+  class OwnerVerification
+    attr_reader redirect_url: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> OwnerVerification
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end

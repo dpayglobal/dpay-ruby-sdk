@@ -1,0 +1,22 @@
+module DPay
+  class ActivationBank
+    @supports_sender_account: bool
+    @supports_sole_trader_on_retail: bool
+    @supports_retail: bool
+    @supports_company: bool
+
+    attr_reader bank_id: String
+    attr_reader bank_name: String
+    attr_reader logo: String?
+    attr_reader country: String?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ActivationBank
+
+    def initialize: (Hash[String, untyped] data) -> void
+    def supports_sender_account?: () -> bool
+    def supports_sole_trader_on_retail?: () -> bool
+    def supports_retail?: () -> bool
+    def supports_company?: () -> bool
+  end
+end

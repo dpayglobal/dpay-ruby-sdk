@@ -1,0 +1,15 @@
+module DPay
+  class ConnectRefundRequest
+    @transaction_id: String
+    @amount: Money?
+    @reason: String?
+    @item_refunds: Array[Hash[String, untyped]]
+
+    def self.create: (String transaction_id, ?Money? amount) -> ConnectRefundRequest
+
+    def initialize: (String transaction_id, ?Money? amount) -> void
+    def with_reason: (String reason) -> self
+    def with_item_refund: (String item_ref, Money amount) -> self
+    def to_h: () -> Hash[String, untyped]
+  end
+end

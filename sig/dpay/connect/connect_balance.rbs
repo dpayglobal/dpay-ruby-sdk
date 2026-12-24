@@ -1,0 +1,13 @@
+module DPay
+  class ConnectBalance
+    attr_reader status: String
+    attr_reader currency: String
+    attr_reader live: ConnectBalanceAmounts?
+    attr_reader sandbox: ConnectBalanceAmounts?
+    attr_reader raw: Hash[String, untyped]
+
+    def self.from_api: (Hash[String, untyped] data) -> ConnectBalance
+
+    def initialize: (Hash[String, untyped] data) -> void
+  end
+end
